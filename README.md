@@ -1,81 +1,151 @@
-# 🚗 End-to-End Used Car Selling Price Prediction & MLOps Pipeline
+# 🚗 End-to-End Used Car Price Prediction & MLOps Pipeline
 
-An end-to-end Machine Learning web application that predicts used car market valuations based on vehicle specifications, historical usage, and mechanical features. The project encompasses exploratory data analysis (EDA), automated preprocessing pipelines, hyperparameter-optimized regression models, Flask backend integration, and a production CI/CD cloud deployment on AWS.
+An end-to-end machine learning web app that predicts the resale price of a used car from its specs, usage and mechanical features. The project covers exploratory data analysis (EDA), a preprocessing pipeline, tuned regression models, a Flask backend and a CI/CD cloud deployment on AWS.
 
-🔗 **Live Deployment:** [http://carsalespricedemo-env-1.eba-uswsmwsk.eu-north-1.elasticbeanstalk.com/](http://carsalespricedemo-env-1.eba-uswsmwsk.eu-north-1.elasticbeanstalk.com/)
+🔗 **Live app:** [carsalespricedemo-env-1.eba-uswsmwsk.eu-north-1.elasticbeanstalk.com](http://carsalespricedemo-env-1.eba-uswsmwsk.eu-north-1.elasticbeanstalk.com/)
+
+![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white)
+![scikit-learn](https://img.shields.io/badge/scikit--learn-F7931E?style=flat-square&logo=scikitlearn&logoColor=white)
+![XGBoost](https://img.shields.io/badge/XGBoost-189FDD?style=flat-square)
+![Flask](https://img.shields.io/badge/Flask-000000?style=flat-square&logo=flask&logoColor=white)
+![AWS](https://img.shields.io/badge/AWS-Elastic_Beanstalk_·_S3_·_CodePipeline-FF9900?style=flat-square&logo=amazonwebservices&logoColor=white)
 
 ---
 
 ## 📌 Project Overview
 
-* **Problem Statement:** Accurate estimation of used car resale prices based on continuous and categorical vehicle attributes.
-* **Dataset:** 15,411 vehicle listing records from CarDekho across 13 core attributes.
-* **Best Model:** Random Forest Regressor optimized via `RandomizedSearchCV`, achieving an **$R^2$ score of ~94.2%** on test data.
-* **Cloud Infrastructure:** Hosted on AWS Elastic Beanstalk with automated CI/CD pipelines via AWS CodePipeline and model artifact storage in AWS S3.
-* **Web App:** Lightweight Flask interface running on Gunicorn with on-demand S3 artifact caching.
+- **Problem:** Estimate the resale price of a used car from its categorical and numeric attributes.
+- **Dataset:** 15,411 used-car listings from CarDekho with 13 attributes.
+- **Best model:** Random Forest Regressor, reaching an **R² of 0.942 (94.2%)** on the test set after tuning with `RandomizedSearchCV`.
+- **Cloud:** Hosted on AWS Elastic Beanstalk, deployed automatically through AWS CodePipeline, with model files stored in AWS S3.
+- **Web app:** Flask on Gunicorn. The model files are downloaded from S3 on the first prediction and kept in memory after that.
+
+---
+
+## 📸 Demo
+
+### Web app
+
+| Home page | Prediction form | Prediction result |
+| :---: | :---: | :---: |
+| ![Home page](images/home.png) | ![Prediction form](images/predict.png) | ![Prediction result](images/result.png) |
+
+### AWS deployment
+
+| CI/CD with AWS CodePipeline | Live app on AWS Elastic Beanstalk |
+| :---: | :---: |
+| ![AWS CodePipeline run](images/codepipeline.png) | ![App deployed on Elastic Beanstalk](images/aws_deployed_app.png) |
 
 ---
 
 ## 🏗️ System Architecture & CI/CD Pipeline
 
 ```text
-  +--------------------+         Git Push          +--------------------+
-  |  GitHub Repository | ------------------------> |  AWS CodePipeline  |
-  |  (Source Control)  |                           |  (Automated CI/CD) |
+  +--------------------+         git push          +--------------------+
+  |  GitHub repository | ------------------------> |  AWS CodePipeline  |
+  |  (source control)  |                           |  (automated CI/CD) |
   +--------------------+                           +---------+----------+
                                                              |
-                                                             v Deploy
-+-------------------------+    Lazy-Load Artifacts   +----------------------+
-|     AWS S3 Bucket       | -----------------------> | AWS Elastic Beanstalk|
+                                                             v deploy
++-------------------------+   load model on demand   +----------------------+
+|     AWS S3 bucket       | -----------------------> | AWS Elastic Beanstalk|
 | (carsalespredict .pkl)  |                          | (Python / Gunicorn)  |
 +-------------------------+                          +----------------------+
+```
 
-Version Control: GitHub
+| Layer | Service |
+| :--- | :--- |
+| Version control | GitHub |
+| CI/CD | AWS CodePipeline |
+| Hosting | AWS Elastic Beanstalk (Amazon Linux 2023, Python 3.11) |
+| Model storage | AWS S3 (eu-north-1, Stockholm) |
+| Web server | Flask + Gunicorn |
 
-CI/CD Automation: AWS CodePipeline
+---
 
-Compute / Hosting: AWS Elastic Beanstalk (Amazon Linux 2023 / Python 3.11 WSGI)
+## 📊 Workflow & Methodology
 
-Model Storage: AWS S3 (eu-north-1 Stockholm region)
+```text
+Data ingestion (CSV)
+        │
+        ▼
+Data cleaning (null checks, dropping car_name and brand)
+        │
+        ▼
+Preprocessing (ColumnTransformer: OneHotEncoder + OrdinalEncoder + StandardScaler)
+        │
+        ▼
+Model comparison (Linear, Ridge, Lasso, KNN, Decision Tree, Random Forest, AdaBoost, Gradient Boosting, XGBoost)
+        │
+        ▼
+Hyperparameter tuning (RandomizedSearchCV on Random Forest and XGBoost)
+        │
+        ▼
+Model files saved to AWS S3, loaded into memory on first use
+        │
+        ▼
+Flask app deployed to AWS Elastic Beanstalk through AWS CodePipeline
+```
 
-Web Server: Flask & Gunicorn
+---
 
-📸 Web Application & Cloud Pipeline Demo1. Web Application User ExperienceHome / Landing PagePrediction FormModel Valuation Output2. AWS Cloud Infrastructure & CI/CD PipelineAWS CodePipeline Automated CI/CDLive AWS Elastic Beanstalk Deployment📊 Workflow & MethodologyPlaintextData Ingestion (SQL / CSV)
-         │
-         ▼
-EDA & Preprocessing (Missing value imputation, outlier handling, feature encoding)
-         │
-         ▼
-Transformation Pipeline (OneHotEncoder + StandardScaler + ColumnTransformer)
-         │
-         ▼
-Model Exploration (Linear, Ridge, Lasso, KNN, Decision Tree, Random Forest, AdaBoost, GradientBoost, XGBoost)
-         │
-         ▼
-Hyperparameter Tuning (RandomizedSearchCV on Random Forest & XGBoost)
-         │
-         ▼
-Model Artifact Storage (AWS S3) & In-Memory Lazy Loading
-         │
-         ▼
-Flask Web App Deployment (AWS Elastic Beanstalk via AWS CodePipeline)
-📈 Model Performance BenchmarkModelTest MAETest RMSETest R2 ScoreRandom Forest (Tuned)97,520.42208,883.450.9420 (94.2%)Random Forest (Baseline)101,477.97222,135.620.9345Gradient Boosting126,393.96255,516.710.9133K-Neighbors Regressor110,757.94285,107.610.8920Decision Tree124,793.46302,471.480.8785XGBoost (Tuned)103,961.90300,625.370.8799Linear / Ridge / Lasso279,557.36502,533.890.6645🛠️ Tech StackMachine Learning & Data Science: Scikit-Learn, Pandas, NumPy, XGBoostWeb Framework: Flask, Jinja2, HTML5, CSS3Cloud & MLOps: AWS Elastic Beanstalk, AWS S3, AWS CodePipeline, Boto3, Gunicorn, Git📂 Project StructurePlaintextCAR_SALESPREDICTION/
+## 📈 Model Performance (test set)
+
+| Model | MAE | RMSE | R² |
+| :--- | ---: | ---: | ---: |
+| **Random Forest (tuned)** | **97,520.42** | **208,883.45** | **0.9420** |
+| Random Forest (baseline) | 101,477.97 | 222,135.62 | 0.9345 |
+| Gradient Boosting | 126,393.96 | 255,516.71 | 0.9133 |
+| K-Neighbors Regressor | 110,757.94 | 285,107.61 | 0.8920 |
+| XGBoost (tuned) | 103,961.90 | 300,625.37 | 0.8799 |
+| Decision Tree | 124,793.46 | 302,471.48 | 0.8785 |
+| Linear / Ridge / Lasso | 279,557.36 | 502,533.89 | 0.6645 |
+
+MAE and RMSE are in Indian rupees, the currency of the CarDekho listings.
+
+---
+
+## 🛠️ Tech Stack
+
+- **Machine learning & data:** scikit-learn, pandas, NumPy, XGBoost
+- **Web:** Flask, Jinja2, HTML5, CSS3
+- **Cloud & MLOps:** AWS Elastic Beanstalk, AWS S3, AWS CodePipeline, Boto3, Gunicorn, Git
+
+---
+
+## 📂 Project Structure
+
+```text
 ├── .ebextensions/
 │   └── python.config          # Elastic Beanstalk WSGI configuration
 ├── EDA/
 │   ├── cardekho_imputated.csv # Cleaned training dataset
 │   └── Xgboost Regression.ipynb
 ├── images/
-│   ├── aws_deployed_app.png   # Screenshot of live deployed application
-│   ├── codepipeline.png       # Screenshot of successful CodePipeline build
-│   ├── home.png               # Home landing page UI
-│   ├── predict.png            # Prediction form UI
-│   └── result.png             # Prediction output UI
+│   ├── aws_deployed_app.png   # Live app on Elastic Beanstalk
+│   ├── codepipeline.png       # Successful CodePipeline run
+│   ├── home.png               # Home page
+│   ├── predict.png            # Prediction form
+│   └── result.png             # Prediction result
 ├── templates/
-│   ├── index.html             # Landing page
-│   └── home.html              # Prediction form UI & output display
-├── application.py             # Flask application with AWS S3 lazy loading
-├── download_model.py          # Standalone S3 artifact retrieval script
-├── requirements.txt           # Python dependencies
+│   ├── index.html             # Home page
+│   └── home.html              # Prediction form and result
+├── application.py             # Flask app with S3 model loading
+├── download_model.py          # Script to download the model files from S3
+├── requirements.txt           # Packages for the deployed app
+├── requirements-notebook.txt  # Packages for running the EDA notebook
 ├── .gitignore
-└── README.md                  # Project documentation
+└── README.md
+```
+
+---
+
+## ▶️ Run Locally
+
+```bash
+pip install -r requirements.txt
+python download_model.py   # needs AWS credentials with read access to the S3 bucket
+python application.py      # opens on http://localhost:5000
+```
+
+To run the notebook in `EDA/`, install `requirements-notebook.txt` as well.
